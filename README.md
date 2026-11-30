@@ -146,7 +146,7 @@ On any Arch Linux / IbashoOS x86_64 host with `archiso` installed:
 
 ```bash
 sudo pacman -S --needed archiso base-devel
-git clone https://github.com/Goblin-Inc/ibasho-os.git
+git clone https://github.com/Goblin-Inc/IbashoOS.git
 cd ibasho-os
 sudo bash iso/build-iso.sh ./out
 ```
