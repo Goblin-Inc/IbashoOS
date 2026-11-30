@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Auto-opened welcome & installer prompt inside IbashoOS Graphical LiveCD
+set -euo pipefail
+
+clear
+cat /etc/ibasho-live-banner 2>/dev/null || true
+ibasho-hw --scan || true
+
+printf "\033[38;2;219;188;127m  What would you like to do?\033[0m\n"
+printf "    \033[38;2;167;192;128m[1 / Enter]\033[0m  Install IbashoOS now (dual-boot safe wizard)\n"
+printf "    \033[38;2;143;153;142m[2 / q]    \033[0m  Try IbashoOS Live first (Firefox, Dolphin, QuickShell)\n"
+printf "\n"
+printf "  Tip: Press \033[38;2;219;188;127mWin + D\033[0m for apps (\033[38;2;167;192;128mInstall IbashoOS\033[0m is always there), \033[38;2;219;188;127mWin + W\033[0m for wallpapers, \033[38;2;219;188;127mWin + Esc\033[0m for power.\n\n"
+
+read -r -p "  Choice [1/2]: " CHOICE
+case "${CHOICE:-1}" in
+    2|q|Q)
+        exit 0
+        ;;
+    *)
+        exec sudo /usr/local/bin/ibasho-install
+        ;;
+esac

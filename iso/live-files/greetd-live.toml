@@ -1,0 +1,10 @@
+[terminal]
+vt = 1
+
+[initial_session]
+command = "/usr/local/bin/ibasho-live-session"
+user = "ibasho"
+
+[default_session]
+command = "tuigreet --time --asterisks --greeting '居場所  IbashoOS LiveCD (user: ibasho / pass: ibasho)' --cmd /usr/local/bin/ibasho-live-session"
+user = "greeter"

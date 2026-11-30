@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install IbashoOS
+GenericName=System Installer
+Comment=Install IbashoOS (Komorebi) with dual-boot safety & smart hardware detection
+Exec=foot --title="Install IbashoOS" -e sudo /usr/local/bin/ibasho-install
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=install;ibasho;setup;os;

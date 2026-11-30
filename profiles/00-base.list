@@ -1,0 +1,73 @@
+# =============================================================================
+# IbashoOS Profile: 00-base
+# Core system, dual-boot GRUB support, PipeWire audio, networking, security,
+# snapshots, Japanese/Cyrillic fonts, and Foot + Fish baseline.
+# =============================================================================
+
+# Core & boot (ext4 + GRUB + Windows dual-boot detection)
+base
+base-devel
+linux-firmware
+sof-firmware
+efibootmgr
+grub
+os-prober
+ntfs-3g
+dosfstools
+e2fsprogs
+
+# Networking & remote access
+networkmanager
+iwd
+openssh
+
+# Shell, terminal & core CLI tools
+sudo
+fish
+foot
+vim
+nano
+git
+curl
+wget
+rsync
+unzip
+7zip
+htop
+btop
+fastfetch
+man-db
+man-pages
+xdg-user-dirs
+xdg-utils
+usbutils
+pciutils
+pacman-contrib
+reflector
+
+# Audio (PipeWire stack + real-time scheduling + ALSA tools)
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+rtkit
+alsa-utils
+alsa-firmware
+pavucontrol
+mesa-utils
+
+# Security, RAM protection, removable media & snapshots
+ufw
+zram-generator
+timeshift
+cronie
+udisks2
+gvfs
+
+# Fonts (Latin + Cyrillic + Japanese CJK + Nerd icons)
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-jetbrains-mono-nerd
+ttf-dejavu

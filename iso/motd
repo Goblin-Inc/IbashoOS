@@ -1,0 +1,23 @@
+  ────────────────────────
+  ━━━━━━━━━━━━━━━━━━━━━━━━
+     ┃                ┃
+  ━━━╋━━━━━━━━━━━━━━━━╋━━━
+     ┃    居 場 所    ┃
+     ┃                ┃
+     ┃    IbashoOS    ┃
+     ┃                ┃
+   ──┻──            ──┻──
+
+  Welcome to IbashoOS (Komorebi v0.1.0) Live Install Medium!
+
+  Quick start:
+    1) Check detected hardware & GPU safety plan:
+         ibasho-hw --scan
+    2) Connect Wi-Fi (Ethernet works automatically via DHCP):
+         iwctl
+    3) Launch the dual-boot safe interactive installer:
+         ibasho-install
+
+  After first login on your installed system, install optional AUR apps
+  (VS Code, Antigravity, Vesktop, ProtonUp-Qt) with:
+    sudo bash /opt/ibasho-os/installer/setup-desktop.sh --user <you> --profiles all

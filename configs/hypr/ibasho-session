@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# IbashoOS Session Launcher — exports hardware-safe env vars BEFORE Hyprland initializes DRM/EGL.
+
+set -euo pipefail
+
+if [[ -f /etc/ibasho/hardware.env ]]; then
+    # shellcheck source=/dev/null
+    source /etc/ibasho/hardware.env
+fi
+
+# Base Wayland / Dolphin / Qt / GTK environment
+export XDG_CURRENT_DESKTOP="Hyprland"
+export XDG_SESSION_TYPE="wayland"
+export XDG_SESSION_DESKTOP="Hyprland"
+export XDG_MENU_PREFIX="arch-"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME="qt6ct"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION="1"
+export GDK_BACKEND="wayland,x11,*"
+export MOZ_ENABLE_WAYLAND="1"
+export ELECTRON_OZONE_PLATFORM_HINT="auto"
+
+# Apply hardware-specific environment from ibasho-hw (e.g. VM vs NVIDIA legacy 580xx)
+if [[ -n "${IBASHO_HYPR_ENV:-}" ]]; then
+    IFS=';' read -ra ENV_ITEMS <<< "$IBASHO_HYPR_ENV"
+    for item in "${ENV_ITEMS[@]}"; do
+        [[ -n "$item" ]] && export "$item"
+    done
+fi
+
+# VirtualBox / VMware / QEMU Wayland safety flags
+# Note: Only QuickShell needs QT_QUICK_BACKEND=software; never set LIBGL_ALWAYS_SOFTWARE=1
+# globally or Firefox/browsers fall back to heavy CPU llvmpipe rendering and lag the cursor.
+if [[ "${IBASHO_VM_TYPE:-bare-metal}" != "bare-metal" ]]; then
+    export WLR_NO_HARDWARE_CURSORS=1
+    export WLR_RENDERER_ALLOW_SOFTWARE=1
+    export AQ_NO_MODIFIERS=1
+    export QT_QUICK_BACKEND=software
+fi
+
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland
+else
+    exec Hyprland
+fi

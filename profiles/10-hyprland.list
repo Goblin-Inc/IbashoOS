@@ -1,0 +1,50 @@
+# =============================================================================
+# IbashoOS Profile: 10-hyprland
+# Cozy Japanese Hyprland desktop + full Mint-grade desktop plumbing
+# (panel, launcher, notifications, lockscreen, portals, polkit, themes).
+# =============================================================================
+
+# Compositor & Wayland portals
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+polkit-kde-agent
+qt5-wayland
+qt6-wayland
+
+# Desktop shell & utilities
+quickshell
+waybar
+fuzzel
+mako
+hyprlock
+hypridle
+swaybg
+hyprpaper
+grim
+slurp
+wl-clipboard
+cliphist
+brightnessctl
+playerctl
+network-manager-applet
+
+# Bluetooth & Laptop Power Profiles
+bluez
+bluez-utils
+blueman
+upower
+power-profiles-daemon
+
+# Login manager (clean minimalist TUI greeter)
+greetd
+greetd-tuigreet
+
+# Unified Qt / GTK theming
+qt6ct
+kvantum
+breeze
+breeze-icons
+adw-gtk-theme
+papirus-icon-theme
+nwg-look

@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Single fast JSON telemetry snapshot for IbashoOS QuickShell bar & Control Center."""
+
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+
+
+def run_out(cmd, timeout=1.0) -> str:
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return res.stdout.strip()
+    except Exception:
+        return ""
+
+
+def get_volume():
+    out = run_out(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+    m = re.search(r"([0-9]+(?:\.[0-9]+)?)", out)
+    pct = int(round(float(m.group(1)) * 100)) if m else 0
+    muted = "MUTED" in out
+    return pct, muted
+
+
+def get_keyboard():
+    out = run_out(["hyprctl", "devices", "-j"])
+    if out:
+        try:
+            data = json.loads(out)
+            for kb in data.get("keyboards", []):
+                if kb.get("main"):
+                    km = kb.get("active_keymap", "").lower()
+                    return "RU" if "russian" in km else "EN"
+        except Exception:
+            pass
+    return "EN"
+
+
+def get_mem():
+    total = avail = 0
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    total = int(line.split()[1])
+                elif line.startswith("MemAvailable:"):
+                    avail = int(line.split()[1])
+    except Exception:
+        return "0.0G"
+    used_gb = max(0, total - avail) / 1048576.0
+    return f"{used_gb:.1f}G"
+
+
+def get_network():
+    wifi_radio = run_out(["nmcli", "radio", "wifi"])
+    wifi_on = wifi_radio.lower() == "enabled"
+    out = run_out(["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"])
+    net_type = "none"
+    net_name = "Offline"
+    for line in out.splitlines():
+        parts = line.split(":", 2)
+        if len(parts) < 3:
+            continue
+        dev_type, state, conn = parts
+        if state == "connected":
+            if dev_type == "wifi":
+                net_type = "wifi"
+                net_name = conn or "Wi-Fi"
+                break
+            elif dev_type == "ethernet" and net_type == "none":
+                net_type = "eth"
+                net_name = "Ethernet"
+    return net_type, net_name, wifi_on
+
+
+def get_bluetooth():
+    present = len(glob.glob("/sys/class/bluetooth/hci*")) > 0
+    if not present or not shutil.which("bluetoothctl"):
+        return False, False, ""
+    out = run_out(["bluetoothctl", "show"])
+    powered = "Powered: yes" in out
+    dev_name = ""
+    if powered:
+        devs = run_out(["bluetoothctl", "devices", "Connected"])
+        if devs:
+            first = devs.splitlines()[0]
+            parts = first.split(" ", 2)
+            if len(parts) >= 3:
+                dev_name = parts[2].strip()
+    return True, powered, dev_name
+
+
+def get_battery():
+    bats = sorted(glob.glob("/sys/class/power_supply/BAT*"))
+    if not bats:
+        return False, 0, ""
+    bat = bats[0]
+    try:
+        with open(os.path.join(bat, "capacity"), "r", encoding="utf-8") as f:
+            pct = int(f.read().strip())
+        with open(os.path.join(bat, "status"), "r", encoding="utf-8") as f:
+            status = f.read().strip()
+        return True, pct, status
+    except Exception:
+        return False, 0, ""
+
+
+def get_brightness():
+    bls = sorted(glob.glob("/sys/class/backlight/*"))
+    if not bls:
+        return False, 0
+    bl = bls[0]
+    try:
+        with open(os.path.join(bl, "brightness"), "r", encoding="utf-8") as f:
+            cur = int(f.read().strip())
+        with open(os.path.join(bl, "max_brightness"), "r", encoding="utf-8") as f:
+            mx = int(f.read().strip())
+        pct = int(round((cur / mx) * 100)) if mx > 0 else 0
+        return True, pct
+    except Exception:
+        return False, 0
+
+
+def get_power_profile():
+    if not shutil.which("powerprofilesctl"):
+        return False, ""
+    prof = run_out(["powerprofilesctl", "get"])
+    if prof in ("power-saver", "balanced", "performance"):
+        return True, prof
+    return False, ""
+
+
+def main():
+    vol, muted = get_volume()
+    net_type, net_name, wifi_on = get_network()
+    bt_present, bt_on, bt_dev = get_bluetooth()
+    bat_present, bat_pct, bat_status = get_battery()
+    bright_present, bright_pct = get_brightness()
+    pwr_present, pwr_profile = get_power_profile()
+
+    payload = {
+        "vol": vol,
+        "muted": muted,
+        "kb": get_keyboard(),
+        "mem": get_mem(),
+        "net_type": net_type,
+        "net_name": net_name,
+        "wifi_on": wifi_on,
+        "bt_present": bt_present,
+        "bt_on": bt_on,
+        "bt_dev": bt_dev,
+        "bat_present": bat_present,
+        "bat_pct": bat_pct,
+        "bat_status": bat_status,
+        "bright_present": bright_present,
+        "bright_pct": bright_pct,
+        "pwr_present": pwr_present,
+        "pwr_profile": pwr_profile,
+    }
+    print(json.dumps(payload, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

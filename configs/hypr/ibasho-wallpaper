@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# IbashoOS Wallpaper Switcher & Restorer (swaybg — zero flicker, works on VM & GTX 960)
+# Usage:
+#   ibasho-wallpaper            -> cycle to next wallpaper
+#   ibasho-wallpaper --restore  -> restore saved/default wallpaper on startup
+set -euo pipefail
+
+WALL_DIR="/usr/share/backgrounds/ibasho"
+STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/ibasho-wallpaper"
+mkdir -p "$(dirname "$STATE_FILE")"
+
+mapfile -t WALLS < <(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
+[[ ${#WALLS[@]} -gt 0 ]] || exit 1
+
+CURRENT=""
+[[ -f "$STATE_FILE" ]] && CURRENT="$(cat "$STATE_FILE")"
+
+if [[ "${1:-}" == "--restore" ]]; then
+    if [[ -n "$CURRENT" && -f "$CURRENT" ]]; then
+        TARGET="$CURRENT"
+    else
+        TARGET="${WALLS[0]}"
+        echo "$TARGET" > "$STATE_FILE"
+    fi
+else
+    TARGET="${WALLS[0]}"
+    for i in "${!WALLS[@]}"; do
+        if [[ "${WALLS[$i]}" == "$CURRENT" ]]; then
+            NEXT_IDX=$(( (i + 1) % ${#WALLS[@]} ))
+            TARGET="${WALLS[$NEXT_IDX]}"
+            break
+        fi
+    done
+    echo "$TARGET" > "$STATE_FILE"
+fi
+
+# Start new swaybg BEFORE killing old one so transition has zero black flash
+OLD_PIDS="$(pgrep -x swaybg || true)"
+nohup swaybg -i "$TARGET" -m fill >/dev/null 2>&1 &
+sleep 0.25
+if [[ -n "$OLD_PIDS" ]]; then
+    kill $OLD_PIDS 2>/dev/null || true
+fi
+
+if [[ "${1:-}" != "--restore" ]]; then
+    NAME="$(basename "$TARGET")"
+    notify-send -t 2200 "居場所  IbashoOS" "Wallpaper: ${NAME}" 2>/dev/null || true
+fi

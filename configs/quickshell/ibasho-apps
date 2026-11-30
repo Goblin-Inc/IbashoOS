@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Scan installed XDG .desktop applications and output clean JSON for IbashoOS QuickShell."""
+
+import configparser
+import json
+import os
+import re
+from pathlib import Path
+
+APP_DIRS = [
+    Path("/usr/share/applications"),
+    Path("/usr/local/share/applications"),
+    Path.home() / ".local/share/applications",
+]
+
+FIELD_CODE_RE = re.compile(r"\s+%[fFuUdDnNickvm]")
+
+CATEGORY_GLYPHS = [
+    ("install ibasho", "󰏗"),
+    ("firefox", "󰈹"),
+    ("code", "󰨞"),
+    ("antigravity", "󰚩"),
+    ("foot", "󰆍"),
+    ("dolphin", "󰉋"),
+    ("steam", "󰓓"),
+    ("prism", "󰍳"),
+    ("vesktop", "󰙯"),
+    ("discord", "󰙯"),
+    ("telegram", ""),
+    ("mpv", "󰕼"),
+    ("lutris", "󰊗"),
+    ("okular", "󰈦"),
+    ("timeshift", "󰁯"),
+    ("pavucontrol", "󰕾"),
+    ("blueman", "󰂯"),
+]
+
+
+def pick_glyph(name: str, categories: str) -> str:
+    low = name.lower()
+    for key, glyph in CATEGORY_GLYPHS:
+        if key in low:
+            return glyph
+    cats = categories.lower()
+    if "game" in cats:
+        return "󰊗"
+    if "development" in cats or "ide" in cats:
+        return "󰅩"
+    if "network" in cats or "web" in cats:
+        return "󰖟"
+    if "audio" in cats or "video" in cats:
+        return "󰎆"
+    if "system" in cats or "settings" in cats:
+        return "󰒓"
+    return "󰣆"
+
+
+def main() -> None:
+    seen = {}
+    for d in APP_DIRS:
+        if not d.is_dir():
+            continue
+        for entry in sorted(d.glob("*.desktop")):
+            cp = configparser.ConfigParser(interpolation=None)
+            try:
+                cp.read(entry, encoding="utf-8")
+            except Exception:
+                continue
+            if "Desktop Entry" not in cp:
+                continue
+            sec = cp["Desktop Entry"]
+            if sec.get("Type", "") != "Application":
+                continue
+            if sec.get("NoDisplay", "false").lower() == "true":
+                continue
+            if sec.get("Hidden", "false").lower() == "true":
+                continue
+
+            name = sec.get("Name", "").strip()
+            exec_cmd = sec.get("Exec", "").strip()
+            if not name or not exec_cmd:
+                continue
+
+            exec_clean = FIELD_CODE_RE.sub("", exec_cmd).strip()
+            if sec.get("Terminal", "false").lower() == "true":
+                exec_clean = f"foot -e {exec_clean}"
+
+            comment = sec.get("GenericName", "") or sec.get("Comment", "")
+            cats = sec.get("Categories", "")
+            seen[name.lower()] = {
+                "name": name,
+                "exec": exec_clean,
+                "desc": comment.strip()[:48],
+                "glyph": pick_glyph(name, cats),
+            }
+
+    apps = sorted(seen.values(), key=lambda a: a["name"].lower())
+    print(json.dumps(apps, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,114 @@
+/* IbashoOS (Komorebi) — Waybar Soft Japanese Theme */
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans CJK JP", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #dcd7ba;
+}
+
+#custom-ibasho,
+#workspaces,
+#window,
+#clock,
+#language,
+#pulseaudio,
+#cpu,
+#memory,
+#network,
+#tray {
+    background-color: rgba(31, 31, 40, 0.90);
+    border: 1px solid rgba(54, 54, 70, 0.95);
+    border-radius: 10px;
+    padding: 0 12px;
+    margin: 0;
+    color: #dcd7ba;
+}
+
+#custom-ibasho {
+    color: #d27e99;
+    font-weight: 700;
+    padding: 0 14px;
+    border-color: rgba(210, 126, 153, 0.45);
+}
+
+#workspaces {
+    padding: 2px 6px;
+}
+
+#workspaces button {
+    padding: 0 8px;
+    margin: 2px 2px;
+    border-radius: 7px;
+    color: #938aa9;
+    background: transparent;
+    border: none;
+    transition: all 150ms ease;
+}
+
+#workspaces button:hover {
+    color: #dcd7ba;
+    background-color: rgba(54, 54, 70, 0.65);
+}
+
+#workspaces button.active {
+    color: #1f1f28;
+    background: linear-gradient(135deg, #d27e99, #e6c384);
+    font-weight: 700;
+}
+
+#workspaces button.urgent {
+    color: #1f1f28;
+    background-color: #e46876;
+}
+
+#window {
+    color: #c8c093;
+    background-color: rgba(31, 31, 40, 0.72);
+    border-color: transparent;
+}
+
+window#waybar.empty #window {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+#clock {
+    color: #e6c384;
+    font-weight: 600;
+}
+
+#language {
+    color: #7e9cd8;
+    font-weight: 700;
+}
+
+#pulseaudio {
+    color: #98bb6c;
+}
+
+#pulseaudio.muted {
+    color: #938aa9;
+}
+
+#cpu {
+    color: #ffa066;
+}
+
+#memory {
+    color: #d27e99;
+}
+
+#network {
+    color: #7fb4ca;
+}
+
+#network.disconnected {
+    color: #e46876;
+}

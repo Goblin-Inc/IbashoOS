@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# IbashoOS QuickShell launcher wrapper (used by ibasho-shell.service)
+# Ensures VM-safe Qt Quick rendering while keeping full hardware acceleration on bare metal.
+
+set -euo pipefail
+
+if [[ -f /etc/ibasho/hardware.env ]]; then
+    # shellcheck source=/dev/null
+    source /etc/ibasho/hardware.env
+fi
+
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland;xcb}"
+export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-qt6ct}"
+
+if [[ "${IBASHO_VM_TYPE:-bare-metal}" != "bare-metal" ]]; then
+    export QT_QUICK_BACKEND="software"
+elif [[ ! -f /etc/ibasho/hardware.env ]] && command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt --quiet; then
+    export QT_QUICK_BACKEND="software"
+fi
+
+exec /usr/bin/quickshell

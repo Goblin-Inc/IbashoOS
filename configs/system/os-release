@@ -1,0 +1,8 @@
+NAME="IbashoOS"
+PRETTY_NAME="IbashoOS (Komorebi)"
+ID=ibasho
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;5;216"
+HOME_URL="https://github.com/ibasho-os"
+LOGO=archlinux-logo

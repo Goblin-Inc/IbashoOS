@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# IbashoOS Graphical LiveCD Session Launcher
+# Dynamically runs ibasho-hw on boot so LiveCD works cleanly on VirtualBox, QEMU, AMD, Intel & GTX 960!
+
+set -euo pipefail
+
+# Probe hardware live in RAM (takes ~5ms)
+eval "$(ibasho-hw --emit-env)"
+
+export XDG_CURRENT_DESKTOP="Hyprland"
+export XDG_SESSION_TYPE="wayland"
+export XDG_SESSION_DESKTOP="Hyprland"
+export XDG_MENU_PREFIX="arch-"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME="qt6ct"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION="1"
+export GDK_BACKEND="wayland,x11,*"
+export MOZ_ENABLE_WAYLAND="1"
+export ELECTRON_OZONE_PLATFORM_HINT="auto"
+
+# Generate live ibasho_hw.lua tailored to the booted machine + auto-open Live Welcome/Installer
+mkdir -p "$HOME/.config/hypr"
+LUA_HW="$HOME/.config/hypr/ibasho_hw.lua"
+
+if [[ "${IBASHO_VM_TYPE:-bare-metal}" != "bare-metal" ]]; then
+    export WLR_NO_HARDWARE_CURSORS=1
+    export WLR_RENDERER_ALLOW_SOFTWARE=1
+    export AQ_NO_MODIFIERS=1
+    export QT_QUICK_BACKEND=software
+
+    cat > "$LUA_HW" <<'LUA'
+-- IbashoOS LiveCD auto-detected VM settings
+hl.config({
+    cursor = { no_hardware_cursors = true },
+    animations = { enabled = false },
+    decoration = {
+        rounding = 10,
+        shadow = { enabled = false },
+        blur   = { enabled = false },
+    },
+})
+hl.on("hyprland.start", function()
+    hl.exec_cmd("foot --title='Install IbashoOS' -e ibasho-live-welcome")
+end)
+LUA
+else
+    cat > "$LUA_HW" <<'LUA'
+-- IbashoOS LiveCD auto-detected bare-metal safe settings (works on GTX 960 Nouveau, AMD, Intel)
+hl.config({
+    animations = { enabled = true },
+    decoration = {
+        rounding         = 10,
+        active_opacity   = 1.0,
+        inactive_opacity = 0.97,
+        shadow = { enabled = false },
+        blur   = { enabled = false },
+    },
+})
+hl.on("hyprland.start", function()
+    hl.exec_cmd("foot --title='Install IbashoOS' -e ibasho-live-welcome")
+end)
+LUA
+fi
+
+# Rebuild Dolphin XDG menu cache quietly once
+XDG_MENU_PREFIX=arch- kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland
+else
+    exec Hyprland
+fi

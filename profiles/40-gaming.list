@@ -1,0 +1,18 @@
+# =============================================================================
+# IbashoOS Profile: 40-gaming
+# Steam, PrismLauncher (Minecraft), Gamemode, MangoHud, Vulkan tools, Wine.
+# =============================================================================
+
+steam
+ttf-liberation
+prismlauncher
+jre21-openjdk
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+gamescope
+vulkan-tools
+wine-staging
+winetricks
+lutris

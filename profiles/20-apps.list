@@ -1,0 +1,17 @@
+# =============================================================================
+# IbashoOS Profile: 20-apps
+# Daily apps: Firefox, Dolphin (with full thumbnails & XDG menu fixes),
+# Telegram, media viewer & video player.
+# =============================================================================
+
+firefox
+dolphin
+ark
+kio-extras
+ffmpegthumbs
+kdegraphics-thumbnailers
+archlinux-xdg-menu
+telegram-desktop
+mpv
+imv
+okular

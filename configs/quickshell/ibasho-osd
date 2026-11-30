@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Adjust PipeWire volume or laptop screen brightness & trigger QuickShell OSD capsule instantaneously.
+set -euo pipefail
+
+ACTION="${1:-}"
+FIFO="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ibasho-qs.fifo"
+
+send_osd() {
+    local msg="$1"
+    if [[ -p "$FIFO" ]] && pgrep -x quickshell >/dev/null 2>&1; then
+        timeout 0.3 sh -c "printf '%s\n' '$msg' > '$FIFO'" 2>/dev/null || true
+    fi
+}
+
+emit_vol_osd() {
+    local line pct
+    line="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)"
+    pct="$(awk '{printf "%d", $2 * 100 + 0.5}' <<< "$line" 2>/dev/null || echo 0)"
+    if grep -q 'MUTED' <<< "$line"; then
+        send_osd "osd:mute:${pct}"
+    else
+        send_osd "osd:vol:${pct}"
+    fi
+}
+
+emit_bright_osd() {
+    local cur mx pct
+    cur="$(brightnessctl get 2>/dev/null || echo 0)"
+    mx="$(brightnessctl max 2>/dev/null || echo 100)"
+    pct=$(( mx > 0 ? (cur * 100 + mx / 2) / mx : 0 ))
+    send_osd "osd:bright:${pct}"
+}
+
+case "$ACTION" in
+    vol-up)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+        wpctl set-volume -l 1.2 @DEFAULT_AUDIO_SINK@ 5%+
+        emit_vol_osd
+        ;;
+    vol-down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+        emit_vol_osd
+        ;;
+    vol-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        emit_vol_osd
+        ;;
+    bright-up)
+        brightnessctl -e4 -n2 set 5%+ >/dev/null 2>&1 || exit 0
+        emit_bright_osd
+        ;;
+    bright-down)
+        brightnessctl -e4 -n2 set 5%- >/dev/null 2>&1 || exit 0
+        emit_bright_osd
+        ;;
+    *)
+        echo "Usage: ibasho-osd <vol-up|vol-down|vol-mute|bright-up|bright-down>" >&2
+        exit 2
+        ;;
+esac

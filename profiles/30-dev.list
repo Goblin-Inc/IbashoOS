@@ -1,0 +1,27 @@
+# =============================================================================
+# IbashoOS Profile: 30-dev
+# Systems & general development: C/C++/Assembly toolchains, debugging,
+# Python, Node.js, search & CLI productivity tools.
+# =============================================================================
+
+gcc
+clang
+lld
+gdb
+nasm
+make
+cmake
+ninja
+pkgconf
+python
+python-pip
+nodejs
+npm
+ripgrep
+fd
+fzf
+jq
+tree
+strace
+valgrind
+tmux

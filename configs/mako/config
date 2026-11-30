@@ -1,0 +1,15 @@
+# IbashoOS (Komorebi) — Mako Notifications (Wabi-Sabi Flow)
+font=JetBrainsMono Nerd Font 11
+background-color=#181c1ae6
+text-color=#e6e2d3
+border-color=#a7c08066
+border-size=1
+border-radius=10
+padding=12
+margin=14
+default-timeout=4000
+max-visible=3
+
+[urgency=high]
+border-color=#e67e80cc
+default-timeout=0

@@ -1,0 +1,31 @@
+# VM cache, keys, disk images, and generated ISO artifacts
+.vm/
+*.iso
+*.iso.sha256
+*.vdi
+*.img
+*.tar
+out/
+work/
+
+# Secrets & SSH keys (safety guard)
+id_ed25519*
+id_rsa*
+*.pem
+*.key
+.env
+
+# Build artifacts (C binaries & object files)
+*.o
+*.a
+*.so
+tools/ibasho-hw/ibasho-hw
+tools/ibasho-ctl/ibasho-ctl
+
+# Editor, logs & OS clutter
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/.ropeproject

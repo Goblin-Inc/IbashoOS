@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Instant toggle trigger for IbashoOS QuickShell integrated drawers (launcher / control / power)
+set -euo pipefail
+
+ACTION="${1:-launcher}"
+FIFO="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ibasho-qs.fifo"
+
+if [[ -p "$FIFO" ]] && pgrep -x quickshell >/dev/null 2>&1; then
+    if timeout 0.4 sh -c "printf '%s\n' '$ACTION' > '$FIFO'" 2>/dev/null; then
+        exit 0
+    fi
+fi
+
+# Graceful fallback if QuickShell is not running
+case "$ACTION" in
+    power)    exec ibasho-powermenu ;;
+    control)  exec pavucontrol ;;
+    launcher) exec fuzzel ;;
+esac

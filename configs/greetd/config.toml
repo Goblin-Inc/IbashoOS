@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --remember-user-session --asterisks --greeting '居場所  IbashoOS (Komorebi)' --cmd /usr/local/bin/ibasho-session"
+user = "greeter"

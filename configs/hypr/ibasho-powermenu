@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# IbashoOS Cozy Power Menu (Super + Escape or QuickShell power icon)
+set -euo pipefail
+
+CHOICE="$(printf "󰌾  Lock\n󰗽  Logout (Exit Hyprland)\n󰜉  Reboot\n⏻  Shutdown\n" | fuzzel --dmenu -p "居場所  " --lines=4 --width=28)"
+
+case "$CHOICE" in
+    *Lock*)     exec hyprlock ;;
+    *Logout*)   exec hyprctl dispatch 'hl.dsp.exit()' ;;
+    *Reboot*)   exec systemctl reboot ;;
+    *Shutdown*) exec systemctl poweroff ;;
+    *)          exit 0 ;;
+esac
