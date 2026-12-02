@@ -1,15 +1,22 @@
 <div align="center">
 
-# 居場所 · IbashoOS *(Komorebi)*
+<img src="docs/assets/banner.svg" alt="居場所 · IbashoOS (Komorebi)" width="100%" />
+
+<br />
 
 **A calm, opinionated Arch-based Linux distribution with C11 hardware intelligence, safe Windows dual-boot, and a unified Wabi-Sabi Hyprland + QuickShell desktop.**
 
-[![Release](https://img.shields.io/badge/release-v0.2.0--komorebi-a7c080?style=flat-square)](iso/build-iso.sh)
+[![Release](https://img.shields.io/badge/release-v0.2.0--komorebi-a7c080?style=flat-square)](https://github.com/Goblin-Inc/IbashoOS/releases)
 [![Base](https://img.shields.io/badge/base-Arch%20Linux%20(linux--lts)-dbbc7f?style=flat-square)](profiles/00-base.list)
 [![Compositor](https://img.shields.io/badge/compositor-Hyprland%200.57%2B%20Lua-83c092?style=flat-square)](configs/hypr/hyprland.lua)
 [![Shell](https://img.shields.io/badge/shell-QuickShell%20%2B%20Foot%20%2B%20Fish-d699b6?style=flat-square)](configs/quickshell/shell.qml)
 [![Tools](https://img.shields.io/badge/tools-C11%20(%2DWerror)-e69875?style=flat-square)](tools/)
+[![Tests](https://img.shields.io/badge/tests-90%20passing-a7c080?style=flat-square)](#3-run-the-automated-test-suites)
 [![License](https://img.shields.io/badge/license-MIT-8f998e?style=flat-square)](LICENSE)
+
+**English** · [Русский](README_RU.md) · [Download LiveCD ISO (Releases)](https://github.com/Goblin-Inc/IbashoOS/releases)
+
+<br />
 
 *居場所 (Ibasho) — "a place where you feel at home."*  
 *木漏れ日 (Komorebi) — "sunlight filtering through leaves."*
@@ -59,8 +66,9 @@ IbashoOS combines **Arch Linux flexibility** with **out-of-the-box reliability**
   - `ext4` + `GRUB` (`os-prober` enabled) + pre-configured **Timeshift** snapshots & **`ibasho-ctl snap restore`** (preserves UEFI/Windows GRUB by default via `--skip-grub`).
   - Installer explicitly tags Windows NTFS / BitLocker / MSR / WinRE partitions as **`[WINDOWS — PROTECTED]`**, verifies exact byte/GiB root size (`>= 20 GiB` desktop / `>= 10 GiB` base), and read-only mounts existing Windows EFI partitions to verify **`>= 15 MiB` free** *before* touching any disk.
   - Optional UUID-based **`nofail,x-systemd.device-timeout=5s`** mounting for extra data/game HDDs (NTFS via `ntfs3` or `ext4`).
-- **Graphical LiveCD ISO (`archiso`):**
-  - Boots directly via UEFI into live Hyprland + QuickShell + Engawa wallpaper with Firefox, Dolphin, PipeWire audio, NetworkManager, and the interactive installer ready to go.
+- **RAM-Resident Graphical LiveCD (`archiso`):**
+  - Boots directly via UEFI into the complete Hyprland + QuickShell + Engawa desktop with Firefox, Dolphin, PipeWire audio, NetworkManager, and the interactive installer ready to go.
+  - **Runs entirely in RAM:** once booted, you can **safely unplug the USB drive** and keep using the full customized LiveCD session (uses ~4 GiB RAM while running in live mode).
 
 ---
 
@@ -125,10 +133,36 @@ ibasho-ctl wall                    # Cycle curated FullHD Japanese wallpapers (s
 
 ---
 
+## System Requirements & Tested Hardware
+
+### Requirements
+- **Architecture & Firmware:** `x86_64` with **UEFI** boot (Secure Boot disabled)
+- **RAM:**
+  - **LiveCD mode:** **8 GiB recommended** (the entire LiveCD loads into RAM — occupies **~4 GiB**, allowing you to unplug the USB flash drive after boot)
+  - **Installed system:** `4 GiB` minimum (`8 GiB+` recommended for desktop + apps)
+- **Disk Space:** `>= 20 GiB` for Desktop/Full install (`>= 10 GiB` for Minimal Base)
+
+### Tested Hardware & Status
+
+| Target | Configuration | Status |
+| :--- | :--- | :--- |
+| **Desktop PC** | Intel Core i5-6600K · NVIDIA GTX 960 (2 GB, Maxwell) · 16 GiB RAM | LiveCD UEFI verified — smooth Hyprland, `ibasho-hw` Maxwell detection |
+| **Laptop** | AMD Athlon Silver 7120U · Radeon 610M · 8 GiB DDR4 | LiveCD UEFI verified — Wi-Fi, PipeWire audio, laptop Control Center, smooth UI |
+| **VirtualBox (UEFI)** | Virtual machine | LiveCD + full Clean Disk installation verified end-to-end |
+| **Windows Dual-Boot** | Mode 2 (beside Windows NTFS + EFI) | Verified by **16 loopback block-device guard tests** (`[WINDOWS — PROTECTED]`, EFI free-space check); live bare-metal dual-boot test planned next |
+
+---
+
 ## Installation & Building the ISO
 
-### 1. Boot the Graphical LiveCD & Install
-Flash `ibasho-os-0.2.0-komorebi-x86_64.iso` to a USB drive (e.g. Ventoy / `dd` / Rufus DD mode) and boot in **UEFI mode**. The desktop opens automatically; launch **Install IbashoOS** from the launcher or run:
+### 1. Download & Boot the Graphical LiveCD
+Download the latest `ibasho-os-0.2.0-komorebi-x86_64.iso` and checksum from [**GitHub Releases**](https://github.com/Goblin-Inc/IbashoOS/releases), verify integrity, and flash it to a USB drive (Ventoy, `dd`, or Rufus in **DD mode**):
+
+```bash
+sha256sum -c ibasho-os-0.2.0-komorebi-x86_64.iso.sha256
+```
+
+Boot in **UEFI mode**. Once the Komorebi desktop appears, the session lives in RAM (you can even remove the USB stick). Launch **Install IbashoOS** from the app launcher or run:
 
 ```bash
 sudo ibasho-install
@@ -185,7 +219,9 @@ ibasho-os/
 │   └── tests/              # Loopback block-device safety test suite (16 tests)
 ├── iso/                    # archiso Graphical LiveCD builder & live session files
 ├── scripts/                # VirtualBox dev/test helpers (vm-sync, setup-vm, audio switch)
-└── docs/screenshots/       # Showcase screenshots
+└── docs/
+    ├── assets/             # Washi-paper SVG banner
+    └── screenshots/        # Showcase screenshots
 ```
 
 ---
